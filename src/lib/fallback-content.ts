@@ -232,7 +232,7 @@ export const fallbackFaqs: {
  * lesson.
  *
  * Access control (which logged-in clients can see this) is handled
- * separately in courseAccess.ts, driven by `entitlementKey` below — this
+ * by the booking site, driven by `entitlementKey` below — this
  * type only describes the course CONTENT.
  */
 export type CourseVideoBlock = {
