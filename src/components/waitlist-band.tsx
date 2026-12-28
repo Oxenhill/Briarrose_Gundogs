@@ -1,30 +1,32 @@
 import { PillLink } from '@/components/pill'
+import { BOOKING_URL } from '@/lib/booking'
 
-const APP_ID = '69d40e08afc38fb1e943f2e7'
-const BOOKING = 'https://booking.dogsmarttrainingbehaviour.co.uk'
 const SLUG = 'beginners-gundog-group-class'
-const WAITLIST_URL = `${BOOKING}/waitlist/${SLUG}?src=briarrose`
+const WAITLIST_URL = `${BOOKING_URL}/waitlist/${SLUG}?src=briarrose`
+const COUNTS_URL = `${BOOKING_URL}/api/public/waiting-counts?slug=${SLUG}`
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
 type Demand = { day: string; start_time: string; count: number }
 
+const isDemand = (d: unknown): d is Demand => {
+  const v = d as Partial<Demand> | null
+  return !!v && typeof v.day === 'string' && typeof v.start_time === 'string' && typeof v.count === 'number' && v.count > 0
+}
+
 /**
- * Live waitlist numbers from the booking app (counts per time only, never
- * who). Refreshed at most every 5 minutes; if the booking app can't be
- * reached the band still shows, just without the numbers.
+ * Live waitlist numbers from the booking site (counts per time only, never
+ * who): `{ min_size, slots: [{ day, start_time, count }] }`. The booking site
+ * leaves the slots out when public numbers are switched off. Refreshed at most
+ * every 5 minutes; if the feed can't be read the band still shows, just
+ * without the numbers.
  */
 async function getDemand(): Promise<{ demand: Demand[]; minSize: number } | null> {
   try {
-    const res = await fetch(`${BOOKING}/api/apps/${APP_ID}/functions/gcwGetOfferingPublic`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-App-Id': APP_ID },
-      body: JSON.stringify({ slug: SLUG }),
-      next: { revalidate: 300 },
-    })
+    const res = await fetch(COUNTS_URL, { next: { revalidate: 300 }, signal: AbortSignal.timeout(5000) })
     if (!res.ok) return null
     const data = await res.json()
-    if (!data?.feature_enabled || !data?.offering) return null
-    return { demand: Array.isArray(data.slot_demand) ? data.slot_demand : [], minSize: Number(data.offering.min_size) || 3 }
+    if (!Array.isArray(data?.slots)) return null
+    return { demand: data.slots.filter(isDemand), minSize: Number(data.min_size) || 3 }
   } catch {
     return null
   }
