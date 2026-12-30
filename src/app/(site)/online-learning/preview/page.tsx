@@ -9,7 +9,7 @@ import Image from 'next/image'
  * Admin-only preview of the course catalogue — shows every `course`
  * document regardless of its `published` flag, so Oliver can see what a
  * course looks like while he's still building it in Studio, without
- * needing a real Base44 login or a "free preview" lesson toggle.
+ * needing a "free preview" lesson toggle.
  *
  * Gated by proxy.ts (same Basic Auth as /studio) via the matcher below —
  * never linked from anywhere public, and excluded from the sitemap/search

@@ -12,12 +12,10 @@ import { urlForImage } from '@/sanity/lib/image'
 /**
  * Admin-only mirror of ../[slug]/page.tsx: renders a course exactly as a
  * fully-entitled client would see it — every module open, every lesson's
- * real content showing — without needing a real Base44 login, a "free
- * preview" toggle on every lesson, or the course being published yet.
+ * real content showing — without needing a "free preview" toggle on every lesson, or the course being published yet.
  *
- * Gated by proxy.ts (same Basic Auth as /studio). isEntitled is hardcoded
- * true here ONLY — this file has no bearing on the real entitlement check
- * in ../[slug]/page.tsx, which still asks Base44 fresh on every visit.
+ * Gated by proxy.ts (same Basic Auth as /studio). Everything is unlocked here
+ * ONLY — the public page in ../[slug]/page.tsx shows just the free previews.
  *
  * Reviewer-authenticated requests (tagged by proxy.ts with the
  * `x-course-preview-auth` header) additionally need Sanity's

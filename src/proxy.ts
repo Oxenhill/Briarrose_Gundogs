@@ -14,8 +14,8 @@ import { NextRequest, NextResponse } from "next/server";
  * second one the first time someone tries to upload a video. The course
  * preview route needs the same gate for a different reason: it renders
  * full course content (including unpublished drafts) as if the visitor
- * were a fully-entitled client, bypassing the real Base44 entitlement
- * check entirely — that must never be reachable by an actual visitor.
+ * were a fully-entitled client — that must never be reachable by an actual
+ * visitor.
  *
  * The course preview route accepts a SECOND, separate credential pair
  * (COURSE_PREVIEW_BASIC_AUTH_USER/PASS) on top of the Studio one, so
